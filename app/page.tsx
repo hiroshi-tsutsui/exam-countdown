@@ -2,7 +2,32 @@
 import React, { useState, useEffect } from 'react';
 
 export default function Home() {
-  const [timeLeft, setTimeLeft] = useState("120:04:32:10");
+  const [timeLeft, setTimeLeft] = useState("000:00:00:00");
+
+  useEffect(() => {
+    const targetDate = new Date('2026-07-05T00:00:00');
+
+    const interval = setInterval(() => {
+      const now = new Date();
+      const difference = targetDate.getTime() - now.getTime();
+
+      if (difference <= 0) {
+        setTimeLeft("000:00:00:00");
+        clearInterval(interval);
+        return;
+      }
+
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      const format = (num: number) => num.toString().padStart(2, '0');
+      setTimeLeft(`${days.toString().padStart(3, '0')}:${format(hours)}:${format(minutes)}:${format(seconds)}`);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 text-white">
